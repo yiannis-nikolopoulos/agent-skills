@@ -8268,4 +8268,13 @@ const isPollBlock = (block) =>
     "no F-lens-degraded-silently (or equivalent) row found");
 }
 
+{
+  const result = spawnSync(process.execPath, [join(REPO_ROOT, "scripts/eval/installers.mjs")], {
+    encoding: "utf8",
+    timeout: 120000,
+  });
+  s.check("installer preserves complete wiring and existing configuration in isolated homes",
+    result.status === 0, result.error?.message || result.stdout + result.stderr);
+}
+
 process.exit(s.report() ? 0 : 1);

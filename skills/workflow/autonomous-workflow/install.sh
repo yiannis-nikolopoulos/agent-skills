@@ -180,6 +180,21 @@ for nested in "${NESTED_SKILLS[@]}"; do
   fi
 done
 
+protected_paths=(
+  "$CLAUDE_DIR/agents/aw-planner.md"
+  "$CLAUDE_DIR/agents/aw-executor.md"
+  "$CLAUDE_DIR/agents/aw-tester.md"
+)
+if [[ "$MODE" == "project" || "$MODE" == "development" ]]; then
+  protected_paths+=("$CLAUDE_DIR/rules/autonomous-workflow-routing.md")
+fi
+for path in "${protected_paths[@]}"; do
+  if [[ -e "$path" && ! -L "$path" ]]; then
+    echo "error: $path already exists and is not a symlink" >&2
+    exit 1
+  fi
+done
+
 mkdir -p "$CLAUDE_DIR/agents" "$CLAUDE_DIR/rules"
 
 # In development mode, set up the cross-tool discovery symlink chain so
@@ -272,13 +287,13 @@ done
 # Link the agent definitions under the `aw-` namespace
 # (short for "autonomous-workflow"). The dispatcher is NOT here — it is the
 # `aw` skill (see the dev-mode block above and CLAUDE.md).
-ln -sf "$SKILL_DIR/templates/aw-planner.agent.md" "$CLAUDE_DIR/agents/aw-planner.md"
+ln -sfn "$SKILL_DIR/templates/aw-planner.agent.md" "$CLAUDE_DIR/agents/aw-planner.md"
 vlog "✓ Planner agent:  $CLAUDE_DIR/agents/aw-planner.md"
 
-ln -sf "$SKILL_DIR/templates/aw-executor.agent.md" "$CLAUDE_DIR/agents/aw-executor.md"
+ln -sfn "$SKILL_DIR/templates/aw-executor.agent.md" "$CLAUDE_DIR/agents/aw-executor.md"
 vlog "✓ Executor agent: $CLAUDE_DIR/agents/aw-executor.md"
 
-ln -sf "$SKILL_DIR/templates/aw-tester.agent.md" "$CLAUDE_DIR/agents/aw-tester.md"
+ln -sfn "$SKILL_DIR/templates/aw-tester.agent.md" "$CLAUDE_DIR/agents/aw-tester.md"
 vlog "✓ Tester agent:   $CLAUDE_DIR/agents/aw-tester.md (spec-driven UI verification; dispatched by executor in Phase 4)"
 
 # No repo-side memory scaffolding — fast-tier lessons live in LoreKit (the
@@ -288,7 +303,7 @@ vlog "✓ Tester agent:   $CLAUDE_DIR/agents/aw-tester.md (spec-driven UI verifi
 # Link the routing rule. Project + development modes get auto-routing;
 # global mode skips it (most users don't want auto-trigger on every project).
 if [[ "$MODE" == "project" || "$MODE" == "development" ]]; then
-  ln -sf "$SKILL_DIR/templates/routing.rule.md" "$CLAUDE_DIR/rules/autonomous-workflow-routing.md"
+  ln -sfn "$SKILL_DIR/templates/routing.rule.md" "$CLAUDE_DIR/rules/autonomous-workflow-routing.md"
   vlog "✓ Routing:        $CLAUDE_DIR/rules/autonomous-workflow-routing.md"
 else
   vlog "  (skipping routing rule — global mode; add manually per-project if desired)"
