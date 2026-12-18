@@ -16,7 +16,7 @@ the PR description, in one `<!-- pr-visuals:v1 -->` region:
 - **Screenshots** of the UI: before/after pairs when the diff changes existing
   UI, or "after" shots only when the diff only adds new UI.
 - **A PR Lens diagram** of the architecture or data flow, only when the diff
-  meets the criteria in [V3](#v3-decide-whether-a-pr-lens-diagram-earns-its-place).
+  touches five or more components, as [V3](#v3-decide-whether-a-pr-lens-diagram-earns-its-place) counts them.
 
 Every sub-step below records a value for the Step 10 `Visuals` slot. A skipped
 sub-step is recorded with its reason. It is never silently omitted.
@@ -137,29 +137,21 @@ no before file shows its after shot alone, with the caption `(new in this PR)`.
 Skip with `diagram: skipped (--no-diagram)` on `--no-diagram`, and with
 `diagram: skipped (pr-lens not available)` when `Skill("pr-lens", …)` raises.
 
-Otherwise draw one when **at least one** of these holds in `git diff --find-renames origin/<base>...HEAD`:
+Otherwise draw one only when the diff touches **five or more components**.
+Count the distinct components among the files in `git diff --find-renames --name-only origin/<base>...HEAD`:
 
-| # | Criterion | Example |
-| - | --- | --- |
-| D1 | The diff adds or removes a deployable unit, service, worker, job, queue, or data store | a new consumer service; a new ClickHouse table and its writer |
-| D2 | The diff adds, removes or re-routes a call **between** two units | a new HTTP endpoint and its client in another component; an API call replaced by a queue |
-| D3 | The diff changes the order of steps in a request or data flow that crosses two or more units | auth check moved from the API proxy into the backend |
-| D4 | The diff touches code in three or more top-level components or modules (e.g. `components/*`, `modules/*`, `packages/*`) **and** at least one call between them changes | a cross-cutting refactor of a shared client |
+- A component is the first two path segments of a file under a top-level directory that holds units, such as `components/<name>`, `modules/<name>`, `packages/<name>`, `services/<name>`, `apps/<name>`, or `internal/<name>`.
+- In a repository with no such directory, a component is a top-level directory.
+- Do not count a component whose only changed files are generated files or lockfiles.
 
-Do **not** draw one, even if a criterion seems to fit, when the diff is only:
-
-- UI styling, copy, layout or a single-component UI change (screenshots cover it);
-- tests, docs, config, dependency bumps or generated files;
-- changes inside one module with no new call across its boundary.
-
-Record the criterion that decided, e.g. `diagram: drawn (D2)`, or `diagram: skipped (no D1–D4 match)`.
+Record the count, e.g. `diagram: drawn (6 components)`, or `diagram: skipped (3 components, needs 5+)`.
 
 When drawing, follow the `pr-lens` skill's operating manual, steps 1 to 4, with these fixed inputs:
 
 - **Base:** the merge base (`origin/<base>...HEAD`).
 - **Theme:** light.
 - **Destination:** an SVG for this PR, not a canvas. Do not run `canvas push`, and do not add `payload` to flow steps.
-- **Attach:** the top architecture view, plus one data-flow view only when D3 matched. Two diagrams at most.
+- **Attach:** the top architecture view, plus one data-flow view only when the diff changes the order of steps in a flow that crosses components. Two diagrams at most.
 
 Stop at pr-lens step 4 (render). Step V4 below does the attaching, together with the screenshots, in
 a single edit. If `validate` still fails after fixing what it names, record

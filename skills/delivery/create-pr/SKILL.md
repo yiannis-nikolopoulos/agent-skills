@@ -378,7 +378,7 @@ this step. In outline:
 | V0 | Check the preconditions: not `--no-visuals`, not split mode, the `gh` path, and gh 2.99 or later for `--attach` |
 | V1 | Pick the screenshot mode mechanically. `before-after` when a *modified* file is UI per `ui-verify`'s `is-ui-diff.mjs`. `feature` when the UI files are all new. `none` when Step 6.4 authored no spec |
 | V2 | Run the Step 6.4 spec with `ui-verify run`, first against the preview ("after"), then against the base URL ("before", `before-after` only). Move each run's captures aside before the next run |
-| V3 | Draw a PR Lens diagram only when the diff matches criteria D1–D4 (new unit, a new or re-routed call between units, a reordered cross-unit flow, or a 3+ component change with a changed call) |
+| V3 | Draw a PR Lens diagram only when the diff touches five or more components |
 | V4 | Write one `<!-- pr-visuals:v1 -->` region before the body's second `## ` heading and upload every image with `gh pr edit --body-file … --attach …` |
 | V5 | Record the `Visuals` line for Step 10 |
 
@@ -436,7 +436,7 @@ Step 6.4 has four skip conditions (`--no-ui-verify`, `--no-quality`, a non-UI di
 That is the same self-concealing shape as failure modes `F6`/`F7` in [`diagnostic-surface.md`](../../workflow/autonomous-workflow/rules/diagnostic-surface.md): a degraded path that reports as a legitimate outcome is never fixed, because nobody learns it happened.
 State which of the six outcomes applied, and never omit the line on the grounds that the diff was not a UI change — `not authored (no UI files in diff)` is the informative answer there, not silence.
 
-**The `Visuals` line is mandatory on every run**, including a non-UI diff with no diagram. `screenshots none (no ui-verify spec: not authored (no UI files in diff)); diagram skipped (no D1–D4 match); not attached (nothing to attach)` is the informative answer there.
+**The `Visuals` line is mandatory on every run**, including a non-UI diff with no diagram. `screenshots none (no ui-verify spec: not authored (no UI files in diff)); diagram skipped (1 component, needs 5+); not attached (nothing to attach)` is the informative answer there.
 
 **The `Test in preview` line is mandatory on every run.** `skipped (no UI files and no preview evidence)` is the informative answer for a backend-only PR.
 
